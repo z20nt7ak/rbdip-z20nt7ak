@@ -46,7 +46,7 @@ public class OrderService {
         String address = request.customerAddress();
         String phone = request.customerPhone();
         customerRepository.insertIfAbsent(fullName, address, phone);
-        Customer customer = customerRepository.findByFullNameAndAddressAndPhone(fullName, address, phone).orElseThrow();
+        Customer customer = customerRepository.findByContact(fullName, address, phone).orElseThrow();
         Order order = orderRepository.save(new Order(customer, "new"));
         orderItemService.saveOrderItems(order, products, lineItems);
         notificationService.sendConfirmationEmail(request.customerFullName(), order.getId(), total);

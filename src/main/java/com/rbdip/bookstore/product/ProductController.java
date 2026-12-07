@@ -29,7 +29,7 @@ public class ProductController {
         return Map.of("id", saved.getId(), "name", saved.getName());
     }
 
-
+    @GetMapping("/products")
     public List<Map<String, Object>> listProducts() {
         return productRepository.findAll().stream()
                 .map(p -> Map.<String, Object>of(

@@ -20,18 +20,21 @@ public class OrderService {
     private final OrderItemService orderItemService;
     private final OrderPricingService orderPricingService;
     private final NotificationService notificationService;
+    private final CustomerRepository customerRepository;
 
     public OrderService(
             ProductService productService,
             OrderRepository orderRepository,
             OrderItemService orderItemService,
             OrderPricingService orderPricingService,
-            NotificationService notificationService) {
+            NotificationService notificationService,
+            CustomerRepository customerRepository) {
         this.productService = productService;
         this.orderRepository = orderRepository;
         this.orderItemService = orderItemService;
         this.orderPricingService = orderPricingService;
         this.notificationService = notificationService;
+        this.customerRepository = customerRepository;
     }
 
     @Transactional
@@ -39,8 +42,12 @@ public class OrderService {
         List<Product> products = productService.getAllProducts(request.items());
         List<PricingCalculator.LineItem> lineItems = orderPricingService.createLineItem(products, request.items());
         BigDecimal total = orderPricingService.calculatePrice(lineItems, request.customerType(), request.couponCode());
-        Order order = new Order(request.customerFullName(), request.customerAddress(), request.customerPhone(), "new");
-        order = orderRepository.save(order);
+        String fullName = request.customerFullName();
+        String address = request.customerAddress();
+        String phone = request.customerPhone();
+        customerRepository.insertIfAbsent(fullName, address, phone);
+        Customer customer = customerRepository.findByFullNameAndAddressAndPhone(fullName, address, phone).orElseThrow();
+        Order order = orderRepository.save(new Order(customer, "new"));
         orderItemService.saveOrderItems(order, products, lineItems);
         notificationService.sendConfirmationEmail(request.customerFullName(), order.getId(), total);
         return order;

@@ -1,0 +1,4 @@
+couponCode,expectedTotal
+SAVE10,90.00
+SAVE20PERCENT,80.00
+UNKNOWN,100.00

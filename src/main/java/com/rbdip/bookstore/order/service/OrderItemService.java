@@ -21,7 +21,7 @@ public class OrderItemService {
         for (int i = 0; i < products.size(); i++) {
             Product product = products.get(i);
             PricingCalculator.LineItem lineItem = lineItems.get(i);
-            OrderItem orderItem = new OrderItem(order.getId(), product.getName(), lineItem.price(), lineItem.quantity());
+            OrderItem orderItem = new OrderItem(order.getId(), product, lineItem.quantity());
             orderItemRepository.save(orderItem);
         }
     }

@@ -1,0 +1,5 @@
+customerType,expectedTotal
+regular,100.00
+vip,90.00
+wholesale,85.00
+unknown,100.00

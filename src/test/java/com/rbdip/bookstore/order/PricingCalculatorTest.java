@@ -55,6 +55,15 @@ public class PricingCalculatorTest {
     }
 
     @Test
+    void sumsMultipleLinesAndAppliesQuantityDiscountPerLine() {
+        List<PricingCalculator.LineItem> items = List.of(
+                new PricingCalculator.LineItem(new BigDecimal("10.00"), 11),
+                new PricingCalculator.LineItem(new BigDecimal("20.00"), 2));
+        BigDecimal total = calculator.calculateOrderTotal(items, "regular", null);
+        assertThat(total).isEqualTo(new BigDecimal("144.50"));
+    }
+
+    @Test
     void returnsZeroForEmptyOrder() {
         BigDecimal actualTotal = calculator.calculateOrderTotal(List.of(), "regular", null);
 

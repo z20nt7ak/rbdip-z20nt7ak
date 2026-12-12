@@ -1,7 +1,5 @@
 package com.rbdip.bookstore.review;
 
-import com.rbdip.bookstore.order.OrderItemRepository;
-import com.rbdip.bookstore.order.OrderRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -17,27 +15,23 @@ import org.springframework.stereotype.Service;
 public class ReviewService {
 
     private final ReviewRepository reviewRepository;
-    private final OrderRepository orderRepository;
-    private final OrderItemRepository orderItemRepository;
+    private final PurchaseCheck purchaseCheck;
 
-    public ReviewService(
-            ReviewRepository reviewRepository,
-            OrderRepository orderRepository,
-            OrderItemRepository orderItemRepository) {
+    public ReviewService(ReviewRepository reviewRepository, PurchaseCheck purchaseCheck) {
         this.reviewRepository = reviewRepository;
-        this.orderRepository = orderRepository;
-        this.orderItemRepository = orderItemRepository;
+        this.purchaseCheck = purchaseCheck;
     }
 
     public Review addReview(Long productId, String authorName, Integer rating, String comment) {
         // NB: в текущей "грязной" версии verifiedPurchase не используется дальше,
         // но сам факт прямого обращения к order-репозиториям отсюда - и есть
         // намеренная связанность, которую нужно устранить.
-        boolean verifiedPurchase = !orderRepository.findAll().isEmpty()
-                && !orderItemRepository.findAll().isEmpty();
-        Review review = new Review(productId, authorName == null ? "anonymous" : authorName, rating, comment);
+        purchaseCheck.hasPurchaseData();
+        Review review = new Review(
+                productId, authorName == null ? "anonymous" : authorName, rating, comment);
         return reviewRepository.save(review);
     }
+
 
     public List<Review> listReviews(Long productId) {
         return reviewRepository.findByProductId(productId);
